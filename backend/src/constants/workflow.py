@@ -9,6 +9,7 @@ class Role(StrEnum):
 
 class RunStatus(StrEnum):
     COMPLETED = 'completed'
+    PENDING = 'pending'
     FAILED = 'failed'
 
 

@@ -14,3 +14,9 @@ def calculate(rows, settings):
         logging.getLogger(__name__).exception('计算运行失败')
         return None, '计算遇到内部错误，请检查台账后重试。'
     return result, None
+
+
+def run_status(result, error):
+    if error is not None:
+        return 'failed'
+    return result.get('status', 'completed')

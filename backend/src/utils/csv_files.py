@@ -6,8 +6,11 @@ import re
 def read_rows(text, columns):
     source = csv.DictReader(io.StringIO(text.removeprefix('\ufeff'), newline=''), strict=True)
     try:
-        if source.fieldnames != columns:
-            raise ValueError('CSV 列名和顺序应为 ' + ', '.join(columns))
+        if source.fieldnames not in (columns, columns + ['diameter_high_mm']):
+            raise ValueError('CSV 列名和顺序应为 ' + ', '.join(columns)
+                             + '；区间台账可在末尾追加 diameter_high_mm 列')
+        if source.fieldnames is None or len(source.fieldnames) != len(set(source.fieldnames)):
+            raise ValueError('CSV 列名不能重复或缺列')
         rows = []
         for row in source:
             if None in row or None in row.values():

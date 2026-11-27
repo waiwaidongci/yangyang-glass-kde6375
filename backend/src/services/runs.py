@@ -3,12 +3,12 @@ import math
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from src.constants.workflow import Decision, Role, RunStatus
+from src.constants.workflow import Decision, Role
 from src.domain.project import SPEC
 from src.models.review import Review
 from src.models.run import Run
 from src.services.catalog import get_dataset
-from src.services.execution import calculate
+from src.services.execution import calculate, run_status
 from src.utils.time import utc_stamp
 
 
@@ -56,7 +56,7 @@ def create_run(session, payload, actor):
     result, error = calculate(rows, settings)
     run = Run(label=payload.label, dataset_id=payload.dataset_id, created_by=actor_id,
               created_at=created_at, settings=settings, result=result, error=error,
-              status=RunStatus.FAILED if error is not None else RunStatus.COMPLETED)
+              status=run_status(result, error))
     session.add(run)
     session.commit()
     return run_info(run, None)
